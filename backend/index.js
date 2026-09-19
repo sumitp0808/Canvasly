@@ -55,9 +55,6 @@ io.on('connection', (socket) => {
         if(!roomUsers[roomId]){
             roomUsers[roomId] = [];
         }
-        if (!roomElements[roomId]) {
-            roomElements[roomId] = [];
-        }
 
         //Send existing users to the new user
         socket.emit("room-users", roomUsers[roomId]);

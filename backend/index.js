@@ -27,7 +27,6 @@ mongoose.connect(process.env.MONGO_URI)
 
 
 /* --- LIVE PARTS --- */
-const roomElements = {}; // roomId -> elements
 const roomUsers = {};  // roomId -> [{ userId, name, avatar }]
 
 const io = new Server(server, {
@@ -68,25 +67,18 @@ io.on('connection', (socket) => {
 
         io.to(roomId).emit('user-joined', newUser);
 
-        io.to(roomId).emit('whiteboard-state', roomElements[roomId]);
     });
 
     //emit listeners
     socket.on('element-update', (elementData) => {
-        updateElementInElements(elementData, socket.roomId);
-
         socket.to(socket.roomId).emit('element-update', elementData);
     });
 
     socket.on('whiteboard-state', (elements) => {
-        roomElements[socket.roomId] = elements;
-
         socket.to(socket.roomId).emit('whiteboard-state', elements);
     });
 
     socket.on('whiteboard-clear', () => {
-        roomElements[socket.roomId] = [];
-
         socket.to(socket.roomId).emit('whiteboard-clear');
     });
 
@@ -132,11 +124,3 @@ const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
     console.log("server is running on port", PORT);
 });
-
-const updateElementInElements = (elementData, roomId) => {
-    const index = roomElements[roomId].findIndex(el => el.id === elementData.id)
-
-    if(index === -1) return roomElements[roomId].push(elementData)
-
-    roomElements[roomId][index]  = elementData;
-}

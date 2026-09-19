@@ -53,7 +53,7 @@ const Whiteboard = ({roomId}) => {
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
-
+  //runs before useEffect
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
